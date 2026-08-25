@@ -22,5 +22,5 @@ import Navbar from './components/layout/Navbar.vue';
 import MobileMenu from './components/layout/MobileMenu.vue';
 
 const route = useRoute();
-const isAuthPage = computed(() => route.name === 'login');
+const isAuthPage = computed(() => ['login', 'register'].includes(route.name));
 </script>

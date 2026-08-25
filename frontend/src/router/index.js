@@ -20,10 +20,18 @@ const router = createRouter({
 
 router.beforeEach((to) => {
   const auth = useAuthStore();
+  const routeTitles = {
+    login: 'เข้าสู่ระบบ | ระบบติดตามค่าสาธารณูปโภค',
+    register: 'สมัครสมาชิก | ระบบติดตามค่าสาธารณูปโภค',
+    dashboard: 'Dashboard | ระบบติดตามค่าสาธารณูปโภค',
+  };
+
+  document.title = routeTitles[to.name] || 'ระบบติดตามค่าสาธารณูปโภค | Utility Expense Tracking';
+
   if (!to.meta.public && !auth.isLoggedIn) {
     return { name: 'login', query: { redirect: to.fullPath } };
   }
-  if (to.name === 'login' && auth.isLoggedIn) {
+  if ((to.name === 'login' || to.name === 'register') && auth.isLoggedIn) {
     return { name: 'dashboard' };
   }
   return true;
