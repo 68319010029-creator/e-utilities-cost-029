@@ -1,0 +1,56 @@
+services:
+  mariadb:
+    image: mariadb:11
+    container_name: e-utilities-mariadb
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    networks:
+      - e-utilities-network
+
+  backend:
+    image: ${DOCKERHUB_USERNAME}/e-utilities-cost-backend:latest
+    container_name: e-utilities-backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      DB_HOST: mariadb
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1h}
+      REFRESH_TOKEN_SECRET: ${REFRESH_TOKEN_SECRET}
+      REFRESH_TOKEN_EXPIRES_IN: ${REFRESH_TOKEN_EXPIRES_IN:-7d}
+      PORT: 3000
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN}
+    ports:
+      - "30030:3000"
+    depends_on:
+      - mariadb
+    networks:
+      - e-utilities-network
+
+  frontend:
+    image: ${DOCKERHUB_USERNAME}/e-utilities-cost-frontend:latest
+    container_name: e-utilities-frontend
+    restart: unless-stopped
+    ports:
+      - "30029:80"
+    depends_on:
+      - backend
+    networks:
+      - e-utilities-network
+
+volumes:
+  mariadb_data:
+
+networks:
+  e-utilities-network:
+    driver: bridge
